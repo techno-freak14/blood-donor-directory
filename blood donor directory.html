@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Blood Donor Directory</title>
+
+<style>
+
+body{
+font-family: Arial;
+margin:0;
+background:#f4f4f4;
+text-align:center;
+}
+
+header{
+background:#c40000;
+color:white;
+padding:15px;
+}
+
+nav a{
+margin:15px;
+color:white;
+text-decoration:none;
+font-weight:bold;
+cursor:pointer;
+}
+
+.page{
+display:none;
+padding:20px;
+}
+
+form{
+background:white;
+width:320px;
+margin:auto;
+padding:20px;
+border-radius:10px;
+box-shadow:0px 0px 10px rgba(0,0,0,0.2);
+}
+
+input, select, textarea{
+width:90%;
+padding:8px;
+margin:8px;
+}
+
+button{
+padding:10px;
+background:#c40000;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+table{
+margin:auto;
+background:white;
+border-collapse:collapse;
+}
+
+th, td{
+padding:10px;
+}
+
+</style>
+
+<script>
+
+function showPage(pageId){
+
+let pages=document.querySelectorAll(".page");
+
+pages.forEach(function(p){
+p.style.display="none";
+});
+
+document.getElementById(pageId).style.display="block";
+
+}
+
+function saveDonor(event){
+
+event.preventDefault();
+
+let name=document.getElementById("name").value;
+let blood=document.getElementById("blood").value;
+let phone=document.getElementById("phone").value;
+let location=document.getElementById("location").value;
+
+let donor={name,blood,phone,location};
+
+let donors=JSON.parse(localStorage.getItem("donors")) || [];
+
+donors.push(donor);
+
+localStorage.setItem("donors", JSON.stringify(donors));
+
+alert("Donor Registered Successfully");
+
+document.getElementById("donorForm").reset();
+
+updateTotal();
+
+}
+
+function displayDonors(){
+
+let donors=JSON.parse(localStorage.getItem("donors")) || [];
+
+let table=document.getElementById("donorTable");
+
+table.innerHTML="";
+
+donors.forEach(function(d,index){
+
+let row="<tr><td>"+d.name+"</td><td>"+d.blood+"</td><td>"+d.phone+"</td><td>"+d.location+"</td><td><button onclick='deleteDonor("+index+")'>Delete</button></td></tr>";
+
+table.innerHTML+=row;
+
+});
+
+updateTotal();
+
+}
+
+function deleteDonor(index){
+
+let donors=JSON.parse(localStorage.getItem("donors")) || [];
+
+donors.splice(index,1);
+
+localStorage.setItem("donors", JSON.stringify(donors));
+
+displayDonors();
+
+}
+
+function searchDonor(){
+
+let blood=document.getElementById("searchBlood").value;
+
+let donors=JSON.parse(localStorage.getItem("donors")) || [];
+
+let table=document.getElementById("donorTable");
+
+table.innerHTML="";
+
+donors.forEach(function(d,index){
+
+if(d.blood==blood){
+
+let row="<tr><td>"+d.name+"</td><td>"+d.blood+"</td><td>"+d.phone+"</td><td>"+d.location+"</td><td><button onclick='deleteDonor("+index+")'>Delete</button></td></tr>";
+
+table.innerHTML+=row;
+
+}
+
+});
+
+}
+
+function updateTotal(){
+
+let donors=JSON.parse(localStorage.getItem("donors")) || [];
+
+document.getElementById("totalDonors").innerText = donors.length;
+
+}
+
+function sendMessage(){
+alert("Your message has been sent successfully!");
+}
+
+</script>
+
+</head>
+
+<body onload="showPage('home');updateTotal()">
+
+<header>
+
+<h1>Blood Donor Directory</h1>
+
+<nav>
+
+<a onclick="showPage('home')">Home</a>
+<a onclick="showPage('register')">Register Donor</a>
+<a onclick="showPage('donors');displayDonors()">Donor List</a>
+<a onclick="showPage('contact')">Contact</a>
+
+</nav>
+
+</header>
+
+<!-- HOME PAGE -->
+
+<div id="home" class="page">
+
+<h2>Welcome</h2>
+
+<p>
+The Blood Donor Directory helps people quickly find blood donors during emergency situations. 
+Interested individuals can register their details and help save lives through blood donation.
+</p>
+
+<h3>Total Registered Donors: <span id="totalDonors">0</span></h3>
+
+</div>
+
+<!-- REGISTER PAGE -->
+
+<div id="register" class="page">
+
+<h2>Register as Blood Donor</h2>
+
+<form id="donorForm" onsubmit="saveDonor(event)">
+
+<input type="text" id="name" placeholder="Enter Name" required>
+
+<select id="blood" required>
+<option value="">Select Blood Group</option>
+<option>A+</option>
+<option>A-</option>
+<option>B+</option>
+<option>B-</option>
+<option>AB+</option>
+<option>AB-</option>
+<option>O+</option>
+<option>O-</option>
+</select>
+
+<input type="tel" id="phone" placeholder="Phone Number" pattern="[0-9]{10}" required>
+
+<input type="text" id="location" placeholder="Location" required>
+
+<button type="submit">Register</button>
+
+</form>
+
+</div>
+
+<!-- DONOR LIST PAGE -->
+
+<div id="donors" class="page">
+
+<h2>Available Blood Donors</h2>
+
+<select id="searchBlood">
+<option value="">Select Blood Group</option>
+<option>A+</option>
+<option>A-</option>
+<option>B+</option>
+<option>B-</option>
+<option>AB+</option>
+<option>AB-</option>
+<option>O+</option>
+<option>O-</option>
+</select>
+
+<button onclick="searchDonor()">Search</button>
+
+<br><br>
+
+<table border="1">
+
+<tr>
+<th>Name</th>
+<th>Blood Group</th>
+<th>Phone</th>
+<th>Location</th>
+<th>Action</th>
+</tr>
+
+<tbody id="donorTable"></tbody>
+
+</table>
+
+</div>
+
+<!-- CONTACT PAGE -->
+
+<div id="contact" class="page">
+
+<h2>Contact Us</h2>
+
+<p>Email: blooddirectory@gmail.com</p>
+<p>Phone: 9876543210</p>
+
+<form>
+
+<input type="text" placeholder="Your Name">
+
+<textarea placeholder="Your Message"></textarea>
+
+<br><br>
+
+<button type="button" onclick="sendMessage()">Send</button>
+
+</form>
+
+</div>
+
+</body>
+</html>
